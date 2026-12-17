@@ -1,0 +1,367 @@
+/* bjorndixgard.com
+   Scrollidén: en fast bakgrund (instrumenten) bakom hela sidan.
+   Sektionerna är antingen fönster mot bakgrunden, eller bilder.
+   Två av bilderna står still och avtäcks medan sektionen glider förbi (.reveal). */
+
+@font-face {
+  font-family: "Protest Strike";
+  src: url("../fonts/protest-strike.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Radio Canada";
+  src: url("../fonts/radio-canada.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pathway Gothic One";
+  src: url("../fonts/pathway-gothic-one.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --black: #000;
+  --white: #fff;
+  --text: #fff;
+  --text-dim: #a6a6a6;
+  --veil-header: rgba(0, 0, 0, 0.41);
+  --veil-disco: rgba(0, 0, 0, 0.74);
+  --veil-bio: rgba(0, 0, 0, 0.5);
+  --veil-button: rgba(0, 0, 0, 0.29);
+  --rule: rgba(255, 255, 255, 0.45);
+
+  --font-display: "Protest Strike", "Arial Narrow", Impact, sans-serif;
+  --font-text: "Radio Canada", "Helvetica Neue", Arial, sans-serif;
+  --font-label: "Pathway Gothic One", "Arial Narrow", sans-serif;
+
+  --header-h: 63px;
+  --gutter: clamp(15px, 2.6vw, 40px);
+  --column: 771px;
+
+  /* 100vh som reserv, lvh/svh där de finns */
+  --vh-large: 100vh;
+  --vh-small: 100vh;
+}
+@supports (height: 100lvh) {
+  :root { --vh-large: 100lvh; --vh-small: 100svh; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
+  -webkit-text-size-adjust: 100%;
+  background: var(--black);
+}
+
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+ul { list-style: none; margin: 0; padding: 0; }
+a { color: inherit; }
+h1, h2, p, blockquote { margin: 0; }
+cite { font-style: normal; }
+
+:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Fast bakgrund ---------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--vh-large);
+  z-index: 0;
+  background: var(--black);
+}
+.backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+main, .site-footer { position: relative; z-index: 1; }
+
+/* ---------- Sidhuvud ---------- */
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  height: var(--header-h);
+  padding: 0 var(--gutter) 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--veil-header);
+  /* text som glider in under menyn blir oskarp i stället för att krocka med länkarna */
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.site-header__logo { display: block; padding: 6px 0; }
+.site-header__logo img { width: 56px; height: auto; }
+
+.nav { display: flex; gap: clamp(18px, 3.4vw, 44px); }
+.nav a {
+  display: block;
+  padding: 10px 0;
+  font-family: var(--font-label);
+  font-size: 17px;
+  line-height: 1.2;
+  letter-spacing: 0.15em;
+  margin-right: -0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+.nav a:hover { text-decoration-line: underline; }
+
+/* ---------- Hero: fönster mot bakgrunden ---------- */
+
+.hero { min-height: calc(var(--vh-small) + 42vh); }
+.hero__fold {
+  min-height: var(--vh-small);
+  display: flex;
+  align-items: flex-end;
+  padding: calc(var(--header-h) + 24px) var(--gutter) clamp(28px, 6vh, 64px);
+}
+h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(4rem, 2.2rem + 9.5vw, 12rem);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* ---------- Bild som scrollar med sidan ---------- */
+
+.photo { background: var(--black); overflow: hidden; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo--forest { height: min(80vw, 110vh); }
+.photo--forest img { object-position: 60% 30%; }
+
+/* ---------- Bild som står still och avtäcks ---------- */
+
+.reveal {
+  position: relative;
+  height: calc(var(--vh-small) * 0.97);
+  background: var(--black);
+  /* Båda klipper utan att skapa scrollbehållare, så sticky följer fönstret.
+     overflow: clip tar dessutom bort spårets överhäng ur sidans scrollhöjd. */
+  clip-path: inset(0);
+  overflow: clip;
+}
+.reveal__track {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(var(--vh-large) * -1);
+  bottom: calc(var(--vh-large) * -1);
+}
+.reveal__track img {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: var(--vh-large);
+  object-fit: cover;
+}
+.reveal--shadows img { object-position: 62% 40%; }
+.reveal--rays img { object-position: 50% 30%; }
+
+/* ---------- Discography ---------- */
+
+.disco {
+  background: var(--veil-disco);
+  padding: clamp(64px, 10vw, 106px) var(--gutter);
+}
+.disco__inner {
+  display: grid;
+  grid-template-columns: minmax(200px, 287px) minmax(280px, 433px);
+  gap: clamp(32px, 7.6vw, 77px);
+  align-items: center;
+  justify-content: center;
+}
+.disco__cover { width: 100%; }
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100px;
+  padding: 16px 20px;
+  border: 1px solid var(--white);
+  background: var(--veil-button);
+  color: var(--white);
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: 0.35em;
+  text-indent: 0.35em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.button:hover { background: var(--white); color: var(--black); }
+
+.retailers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: 19px;
+}
+
+/* ---------- Bio ---------- */
+
+.bio {
+  background: var(--veil-bio);
+  padding: clamp(72px, 11.8vw, 119px) var(--gutter) clamp(72px, 12vw, 130px);
+}
+.bio__inner { max-width: var(--column); margin: 0 auto; }
+.bio h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 1.5rem + 3.6vw, 3.625rem);
+  line-height: 1.15;
+  margin-bottom: 0.45em;
+  text-wrap: balance;
+}
+.bio p { text-wrap: pretty; }
+.bio__inner > * + * { margin-top: 1.5em; }
+.bio__inner > h2 + p { margin-top: 0; }
+.bio blockquote {
+  padding-left: clamp(16px, 2.4vw, 24px);
+  border-left: 1px solid var(--rule);
+}
+
+/* ---------- Social ---------- */
+
+.social {
+  min-height: calc(var(--vh-small) * 0.87);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px var(--gutter);
+}
+.social__list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(40px, 7.7vw, 78px);
+}
+.social__list a {
+  display: block;
+  padding: 12px;
+  transition: opacity 0.2s ease;
+}
+.social__list a:hover { opacity: 0.6; }
+
+/* ---------- Sidfot ---------- */
+
+.site-footer {
+  background: var(--black);
+  min-height: 128px;
+  padding: 24px var(--gutter) 24px 15px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  font-size: 14px;
+}
+.site-footer__contact { display: flex; gap: 33px; }
+.site-footer__contact a {
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.site-footer__contact a:hover { color: var(--white); }
+.site-footer__logo { opacity: 0.55; transition: opacity 0.2s ease; }
+.site-footer__logo:hover { opacity: 1; }
+.site-footer__logo img { width: 56px; }
+.site-footer__partners {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 29px;
+}
+.site-footer__partners a {
+  display: block;
+  filter: brightness(1.9);
+  transition: filter 0.2s ease;
+}
+.site-footer__partners a:hover { filter: brightness(3.4); }
+
+/* ---------- Mjuk entré vid scroll (bara där webbläsaren kan, annars syns allt direkt) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .disco__inner, .bio h2, .social__list {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: none; }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- Mobil ---------- */
+
+@media (max-width: 700px) {
+  :root { --header-h: 54px; }
+
+  body { font-size: 16px; }
+
+  .site-header { padding-left: 15px; }
+  .site-header__logo img { width: 48px; }
+  .nav { gap: 16px; }
+  .nav a { font-size: 15px; letter-spacing: 0.12em; margin-right: -0.12em; }
+
+  .hero { min-height: calc(var(--vh-small) + 26vh); }
+
+  .photo--forest { height: 130vw; }
+  .reveal { height: calc(var(--vh-small) * 0.7); }
+
+  .disco__inner { grid-template-columns: minmax(0, 287px); }
+  .disco__cover { width: min(100%, 233px); margin: 0 auto; }
+  .button { min-height: 68px; font-size: 16px; letter-spacing: 0.3em; text-indent: 0.3em; }
+  .retailers { justify-content: center; gap: 16px 28px; }
+
+  .social { min-height: calc(var(--vh-small) * 0.65); }
+  .social__list { flex-direction: column; gap: 22px; }
+
+  .site-footer {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 28px;
+    padding: 40px var(--gutter) calc(32px + env(safe-area-inset-bottom));
+  }
+  .site-footer__partners { justify-content: center; }
+}
